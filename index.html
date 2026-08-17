@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Schlichter Waschzeit-Rechner">
+  <title>Waschzeit-Rechner</title>
+  <style>
+    :root { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #202124; background: #f5f5f5; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+    main { width: min(100%, 420px); background: white; padding: 28px; border: 1px solid #ddd; border-radius: 12px; }
+    h1 { margin: 0 0 24px; font-size: 1.35rem; font-weight: 600; }
+    label { display: block; margin: 16px 0 6px; font-size: .95rem; }
+    input { width: 100%; padding: 12px; font: inherit; border: 1px solid #bbb; border-radius: 7px; }
+    .clock { font-size: 1.7rem; font-variant-numeric: tabular-nums; margin-bottom: 18px; }
+    .result { margin-top: 26px; padding-top: 22px; border-top: 1px solid #ddd; }
+    .result-label { font-size: .9rem; color: #666; margin-top: 14px; }
+    .result-value { font-size: 1.7rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .hint { margin-top: 18px; color: #777; font-size: .82rem; line-height: 1.4; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Waschzeit-Rechner</h1>
+
+  <div class="clock" id="now">--:--:-- Uhr</div>
+
+  <label for="finish">Fertig um</label>
+  <input id="finish" type="time" value="08:00">
+
+  <label for="duration">Programmdauer</label>
+  <input id="duration" type="time" value="03:15" step="60">
+
+  <section class="result" aria-live="polite">
+    <div class="result-label">Start um</div>
+    <div class="result-value" id="start">--:-- Uhr</div>
+
+    <div class="result-label">Start in</div>
+    <div class="result-value" id="delay">--:-- h</div>
+  </section>
+
+  <div class="hint">Die Berechnung erfolgt vollständig auf diesem Gerät. Es werden keine Daten gespeichert oder übertragen.</div>
+</main>
+
+<script>
+  const finish = document.getElementById('finish');
+  const duration = document.getElementById('duration');
+  const nowEl = document.getElementById('now');
+  const startEl = document.getElementById('start');
+  const delayEl = document.getElementById('delay');
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+
+  function update() {
+    const now = new Date();
+    nowEl.textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())} Uhr`;
+
+    if (!finish.value || !duration.value) return;
+
+    const [fh, fm] = finish.value.split(':').map(Number);
+    const [dh, dm] = duration.value.split(':').map(Number);
+
+    const finishTime = new Date(now);
+    finishTime.setHours(fh, fm, 0, 0);
+
+    // Fertigzeit liegt standardmäßig heute; wenn sie bereits vorbei ist,
+    // wird der nächste Tag angenommen.
+    if (finishTime <= now) finishTime.setDate(finishTime.getDate() + 1);
+
+    const durationMs = (dh * 60 + dm) * 60 * 1000;
+    const startTime = new Date(finishTime.getTime() - durationMs);
+    let delayMs = startTime.getTime() - now.getTime();
+
+    // Falls die Maschine bereits hätte starten müssen:
+    // trotzdem die korrekte Startzeit anzeigen, Vorlaufzeit als "sofort" markieren.
+    if (delayMs < 0) {
+      delayEl.textContent = 'sofort starten';
+    } else {
+      const totalMinutes = Math.round(delayMs / 60000);
+      delayEl.textContent = `${Math.floor(totalMinutes / 60)}:${pad(totalMinutes % 60)} h`;
+    }
+
+    startEl.textContent = `${pad(startTime.getHours())}:${pad(startTime.getMinutes())} Uhr`;
+  }
+
+  finish.addEventListener('input', update);
+  duration.addEventListener('input', update);
+  update();
+  setInterval(update, 1000);
+</script>
+</body>
+</html>
