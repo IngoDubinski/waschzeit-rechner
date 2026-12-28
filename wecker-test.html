@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111827">
+<title>Wecker-Test – BlackyHawky Clock</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1120;--panel:#151f32;--panel2:#1d2a40;--text:#edf3fb;--muted:#9aabc2;--line:#2c3b53;--accent:#70d6c2;--accentText:#08251f;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#1d3550 0,transparent 55%),var(--bg);color:var(--text);padding:24px 16px;display:grid;place-items:center}
+main{width:min(100%,480px);background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:clamp(22px,5vw,32px)}
+h1{font-size:1.35rem;margin:0 0 8px}p,.hint{color:var(--muted);font-size:.9rem;line-height:1.55}
+label{display:block;color:var(--muted);font-size:.9rem;margin:17px 0 7px}
+input{width:100%;padding:14px;font:inherit;font-size:1.05rem;color:var(--text);background:#0e1728;border:1px solid var(--line);border-radius:11px}
+.result{margin:22px 0;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+.value{font-size:1.7rem;font-weight:700;font-variant-numeric:tabular-nums}
+button{width:100%;margin-top:12px;padding:14px;font:inherit;font-weight:650;color:var(--accentText);background:var(--accent);border:0;border-radius:11px;cursor:pointer}
+button.alt{color:var(--text);background:var(--panel2);border:1px solid var(--line)}
+.status{min-height:2.6em;margin-top:14px;color:var(--accent);font-size:.88rem;line-height:1.5}
+a{color:var(--accent)}
+</style>
+</head>
+<body><main>
+<h1>Wecker-Test: BlackyHawky Clock</h1>
+<p>Diese Testseite verändert den normalen Waschzeit-Rechner nicht. Wir testen zwei unterschiedliche Android-Übergaben.</p>
+<label for="finish">Wäsche soll fertig sein um</label><input id="finish" type="time" value="08:00">
+<label for="duration">Programmdauer</label><input id="duration" type="time" value="03:00" step="60">
+<div class="result"><div class="hint">Errechnete Fertigstellungszeit</div><div class="value" id="alarmTime">--:-- Uhr</div></div>
+<button id="openApp">1. BlackyHawky Clock direkt öffnen</button>
+<button class="alt" id="setAlarm">2. Wecker in BlackyHawky Clock über Android-Standard setzen</button>
+<div class="status" id="status" role="status"></div>
+<p class="hint"><b>Test 1</b> prüft nur, ob Chrome die App starten darf. <b>Test 2</b> versucht, die berechnete Uhrzeit als Wecker zu übergeben. In der App musst du den Wecker gegebenenfalls noch bestätigen und speichern.</p>
+<p><a href="./">Zurück zum normalen Waschzeit-Rechner</a></p>
+</main>
+<script>
+const finish=document.getElementById("finish"),duration=document.getElementById("duration"),alarmTime=document.getElementById("alarmTime"),status=document.getElementById("status");
+const pad=n=>String(n).padStart(2,"0");
+function calculate(){if(!finish.value||!duration.value)return null;const [h,m]=finish.value.split(":").map(Number),[dh,dm]=duration.value.split(":").map(Number);const now=new Date(),end=new Date(now);end.setHours(h,m,0,0);if(end<=now)end.setDate(end.getDate()+1);const start=new Date(end.getTime()-(dh*60+dm)*60000);alarmTime.textContent=pad(end.getHours())+":"+pad(end.getMinutes())+" Uhr";return end;}
+function launch(uri){const a=document.createElement("a");a.href=uri;a.style.display="none";document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),1200);}
+document.getElementById("openApp").addEventListener("click",()=>{status.textContent="Versuche, BlackyHawky Clock zu öffnen …";launch("intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;component=com.best.deskclock/.DeskClock;end");});
+document.getElementById("setAlarm").addEventListener("click",()=>{const end=calculate();if(!end)return;const h=end.getHours(),m=end.getMinutes();status.textContent="Versuche, den Wecker an BlackyHawky Clock zu übergeben …";const uri="intent://#Intent;action=android.intent.action.SET_ALARM;package=com.best.deskclock;S.android.intent.extra.alarm.MESSAGE=Waschmaschine%20fertig;i.android.intent.extra.alarm.HOUR="+h+";i.android.intent.extra.alarm.MINUTES="+m+";B.android.intent.extra.alarm.SKIP_UI=false;end";launch(uri);});
+finish.addEventListener("input",calculate);duration.addEventListener("input",calculate);calculate();
+</script></body></html>
