@@ -1,25 +1,25 @@
 # Waschzeit-Rechner
 
-Kleiner, lokal im Browser laufender Rechner für den Waschmaschinen-Startzeitpunkt.
+Lokaler Rechner für den Waschmaschinen-Startzeitpunkt.
 
 ## Verwendung
 
-1. Uhrzeit einstellen, zu der die Wäsche fertig sein soll.
-2. Programmdauer auswählen.
-3. Auf **„Wecker für ‚Wäsche fertig‘ stellen“** tippen.
-4. Auf Android öffnet sich die Uhr-App mit der berechneten Fertigstellungszeit und der Bezeichnung **„Waschmaschine fertig“**.
-5. Den vorgeschlagenen Wecker in der Uhr-App speichern.
+1. Fertigstellungszeit einstellen.
+2. Programmdauer einstellen (Standard: **3:00 Stunden**).
+3. **„Wecker für ‚Wäsche fertig‘ stellen“** antippen.
+4. Android soll die Uhr-App mit der berechneten Fertigstellungszeit und der Bezeichnung **„Waschmaschine fertig“** öffnen.
+5. Den Wecker in der Uhr-App speichern.
 
-Die Webapp berechnet alles lokal. Für die Berechnung und das Anlegen des Weckers wird keine Internetverbindung benötigt, sobald die Seite geladen ist.
+Die Berechnung läuft lokal. Für sie ist keine Internetverbindung erforderlich.
 
-## Hinweise zu Android
+## Android-Wecker
 
-Die Weckerübergabe verwendet die Android-Aktion `android.intent.action.SET_ALARM`. Die Uhr-App muss diese Aktion unterstützen. Android zeigt die Wecker-Erstellung zur Bestätigung an; die Webseite kann den Wecker nicht unbemerkt oder ohne Zustimmung speichern.
+Die Webseite übergibt die Weckerdaten über einen Android-Intent mit der Aktion `android.intent.action.SET_ALARM`. Android beziehungsweise die installierte Uhr-App muss diese Aktion unterstützen. Die Webseite kann den Wecker nicht ohne Bestätigung speichern.
 
-Je nach Browser und Hersteller-Uhr-App kann das Öffnen unterschiedlich ausfallen. Falls die Uhr-App nicht automatisch startet, kann die angezeigte Fertigstellungszeit manuell als Wecker eingetragen werden.
+Der Intent wird im Chrome-kompatiblen Format `intent://` ausgelöst. Je nach Android-Browser und installierter Uhr-App kann das Verhalten abweichen. Falls kein Wecker-Dialog erscheint, bitte einen Browser verwenden, der Android-Intents unterstützt, beispielsweise Chrome, und prüfen, ob eine Uhr-App als Standard eingerichtet ist.
 
-## Projektstruktur
+## Projektdateien
 
-- `index.html` – Waschzeit-Rechner
+- `index.html` – Waschzeit-Rechner und Android-Weckerübergabe
 - `pflegesymbole.html` – Übersicht der Textil-Pflegesymbole
 - `robots.txt` – Crawler-Regeln
