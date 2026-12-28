@@ -16,7 +16,7 @@ Die Berechnung läuft lokal. Für sie ist keine Internetverbindung erforderlich.
 
 Die Webseite übergibt die Weckerdaten über einen Android-Intent mit der Aktion `android.intent.action.SET_ALARM`. Android beziehungsweise die installierte Uhr-App muss diese Aktion unterstützen. Die Webseite kann den Wecker nicht ohne Bestätigung speichern.
 
-Der Intent wird im Chrome-kompatiblen Format `intent://` ausgelöst. Je nach Android-Browser und installierter Uhr-App kann das Verhalten abweichen. Falls kein Wecker-Dialog erscheint, bitte einen Browser verwenden, der Android-Intents unterstützt, beispielsweise Chrome, und prüfen, ob eine Uhr-App als Standard eingerichtet ist.
+Der Intent wird im Chrome-kompatiblen Format `intent://` ausgelöst und adressiert auf Xiaomi-Geräten ausdrücklich das Uhrenpaket `com.android.deskclock`. Zusätzlich wird die Kategorie `BROWSABLE` gesetzt. Chrome muss den Start durch eine direkte Nutzergeste auslösen können. Die Uhr-App zeigt den Wecker zur Bestätigung an; die Webseite speichert ihn nicht selbst.
 
 ## Projektdateien
 
